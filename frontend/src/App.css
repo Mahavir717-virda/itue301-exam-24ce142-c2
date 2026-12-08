@@ -1,0 +1,15 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f4f7fb; color: #172033; }
+#root { max-width: 900px; margin: 0 auto; padding: 20px; }
+.nav { display: flex; gap: 16px; align-items: center; background: white; padding: 12px; border-radius: 8px; }
+.nav a { color: #2463eb; text-decoration: none; font-weight: bold; }
+.nav button { margin-left: auto; }
+main { background: white; margin-top: 16px; padding: 20px; border-radius: 8px; }
+form { display: grid; gap: 10px; max-width: 420px; }
+input, select, button { padding: 9px; font-size: 15px; }
+button { cursor: pointer; background: #2463eb; color: white; border: none; border-radius: 5px; }
+.appointment-card { border: 1px solid #dce3ee; border-radius: 8px; padding: 14px; margin: 12px 0; }
+.badge { color: white; padding: 4px 8px; border-radius: 12px; }
+.blue { background: #2474eb; } .teal { background: #099aa7; } .orange { background: #f97316; }
+.green { background: #159947; } .grey { background: #737b86; }
+.video-tag { background: #7048e8; color: white; padding: 3px 7px; border-radius: 5px; font-size: 12px; }
