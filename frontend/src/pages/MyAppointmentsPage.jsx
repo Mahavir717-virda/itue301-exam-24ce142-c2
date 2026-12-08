@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import { useAuth } from "../AuthContext";
 import AppointmentCard from "../components/AppointmentCard";
 
@@ -19,18 +20,16 @@ export default function MyAppointmentsPage() {
       setLoading(true);
       setError("");
       try {
-        const response = await fetch(`${API_URL}/appointments/my`, {
+        const { data } = await axios.get(`${API_URL}/appointments/my`, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        if (response.status === 401) {
+        setAppointments(data.appointments);
+      } catch (error) {
+        if (error.response?.status === 401) {
           logout();
           navigate("/");
           return;
         }
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.message);
-        setAppointments(data.appointments);
-      } catch (error) {
         setError("Unable to load your appointments. Please try again.");
       } finally {
         setLoading(false);
@@ -41,15 +40,15 @@ export default function MyAppointmentsPage() {
 
   async function cancelAppointment(appointmentNo) {
     const appointment = appointments.find((item) => item.appointmentNo === appointmentNo);
-    const response = await fetch(`${API_URL}/appointments/${appointment._id}/cancel`, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    const data = await response.json();
-    if (response.ok) {
+    try {
+      const { data } = await axios.patch(
+        `${API_URL}/appointments/${appointment._id}/cancel`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
       setAppointments((items) => items.map((item) => item._id === appointment._id ? data.appointment : item));
-    } else {
-      setError(data.message);
+    } catch (error) {
+      setError(error.response?.data?.message || error.message);
     }
   }
 

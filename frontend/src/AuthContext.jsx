@@ -7,6 +7,7 @@ export function AuthProvider({ children }) {
     const saved = localStorage.getItem("medislotUser");
     return saved ? JSON.parse(saved) : null;
   });
+  
   const [token, setToken] = useState(() => localStorage.getItem("medislotToken"));
   const role = user?.role || null;
 

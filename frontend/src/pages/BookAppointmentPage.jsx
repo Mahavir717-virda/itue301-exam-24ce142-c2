@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import axios from "axios";
 import { useAuth } from "../AuthContext";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
@@ -14,7 +15,9 @@ export default function BookAppointmentPage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    fetch(`${API_URL}/doctors`).then((r) => r.json()).then((data) => setDoctors(data.doctors || []));
+    axios.get(`${API_URL}/doctors`)
+      .then(({ data }) => setDoctors(data.doctors || []))
+      .catch((error) => setMessage(error.response?.data?.message || error.message));
   }, []);
 
   const selectedDoctor = doctors.find((item) => item._id === doctor);
@@ -26,16 +29,14 @@ export default function BookAppointmentPage() {
     event.preventDefault();
     setMessage("");
     try {
-      const response = await fetch(`${API_URL}/appointments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ doctorId: doctor, date, timeSlot, visitType })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message);
+      const { data } = await axios.post(
+        `${API_URL}/appointments`,
+        { doctorId: doctor, date, timeSlot, visitType },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
       setMessage(`Appointment booked: ${data.appointment.appointmentNo}`);
     } catch (error) {
-      setMessage(error.message);
+      setMessage(error.response?.data?.message || error.message);
     }
   }
 

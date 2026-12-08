@@ -6,6 +6,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 import BookAppointmentPage from "./pages/BookAppointmentPage";
 import MyAppointmentsPage from "./pages/MyAppointmentsPage";
+import RegisterPage from "./pages/RegisterPage";
 import "./App.css";
 const DoctorPanel = lazy(() => import("./pages/DoctorPanel"));
 
@@ -16,6 +17,13 @@ function DoctorRoute() {
   return <DoctorPanel />;
 }
 
+function PatientRoute({ children }) {
+  const { role, token } = useAuth();
+  if (!token) return <Navigate to="/" replace />;
+  if (role !== "patient") return <Navigate to="/doctor" replace />;
+  return children;
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -23,8 +31,9 @@ export default function App() {
         <NavBar />
         <Routes>
           <Route path="/" element={<LoginPage />} />
-          <Route path="/book" element={<ProtectedRoute><BookAppointmentPage /></ProtectedRoute>} />
-          <Route path="/my-appointments" element={<ProtectedRoute><MyAppointmentsPage /></ProtectedRoute>} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/book" element={<ProtectedRoute><PatientRoute><BookAppointmentPage /></PatientRoute></ProtectedRoute>} />
+          <Route path="/my-appointments" element={<ProtectedRoute><PatientRoute><MyAppointmentsPage /></PatientRoute></ProtectedRoute>} />
           <Route path="/doctor" element={
             <Suspense fallback={<p>Loading doctor tools…</p>}><DoctorRoute /></Suspense>
           } />
